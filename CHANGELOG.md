@@ -42,6 +42,7 @@ Ref: https://keepachangelog.com/en/1.0.0/
 
 ### Bug Fixes
 
+* (core/02-client) [\#9080](https://github.com/cosmos/ibc-go/pull/9080) Return an error from `RecoverClient` when the substitute client is of a different client type than the subject instead of panicking in the subject light client module.
 * (apps/pfm) [\#9032](https://github.com/cosmos/ibc-go/pull/9032) fix(apps/pfm): remove legacy params before the v3 to v4 migration
 
 ## [v11.2.0](https://github.com/cosmos/ibc-go/releases/tag/v11.2.0) - 2026-07-15
