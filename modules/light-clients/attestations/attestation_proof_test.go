@@ -1,7 +1,7 @@
 package attestations_test
 
 import (
-	"github.com/lfdt-ibc/ibc-go/v11/modules/light-clients/attestations"
+	"github.com/cosmos/ibc-go/v11/modules/light-clients/attestations"
 )
 
 func (s *AttestationsTestSuite) TestAttestationProofValidateBasic() {

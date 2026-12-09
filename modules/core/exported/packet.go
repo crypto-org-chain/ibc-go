@@ -28,7 +28,7 @@ type Acknowledgement interface {
 	//
 	// Note 2: The return value should account for the success of the underlying IBC application or middleware. Thus the  `acknowledgement.Success` is representative of the entire IBC stack's success when receiving a packet. The individual success of each acknowledgement associated with an IBC application or middleware must be determined by obtaining the actual acknowledgement type after decoding the acknowledgement bytes.
 	//
-	// See https://github.com/lfdt-ibc/ibc-go/blob/v7.0.0/docs/ibc/apps.md for further explanations.
+	// See https://github.com/cosmos/ibc-go/blob/v7.0.0/docs/ibc/apps.md for further explanations.
 	Success() bool
 	Acknowledgement() []byte
 }

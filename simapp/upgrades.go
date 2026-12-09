@@ -4,10 +4,10 @@ import (
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 
-	"github.com/lfdt-ibc/ibc-go/simapp/upgrades"
-	gmptypes "github.com/lfdt-ibc/ibc-go/v11/modules/apps/27-gmp/types"
-	packetforwardtypes "github.com/lfdt-ibc/ibc-go/v11/modules/apps/packet-forward-middleware/types"
-	ratelimittypes "github.com/lfdt-ibc/ibc-go/v11/modules/apps/rate-limiting/types"
+	"github.com/cosmos/ibc-go/simapp/upgrades"
+	gmptypes "github.com/cosmos/ibc-go/v11/modules/apps/27-gmp/types"
+	packetforwardtypes "github.com/cosmos/ibc-go/v11/modules/apps/packet-forward-middleware/types"
+	ratelimittypes "github.com/cosmos/ibc-go/v11/modules/apps/rate-limiting/types"
 )
 
 // registerUpgradeHandlers registers all supported upgrade handlers

@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/lfdt-ibc/ibc-go/v11/modules/core/02-client/types"
-	host "github.com/lfdt-ibc/ibc-go/v11/modules/core/24-host"
+	"github.com/cosmos/ibc-go/v11/modules/core/02-client/types"
+	host "github.com/cosmos/ibc-go/v11/modules/core/24-host"
 )
 
 // tests ParseClientIdentifier and IsValidClientID
