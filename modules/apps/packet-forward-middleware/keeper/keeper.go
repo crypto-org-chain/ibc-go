@@ -176,7 +176,10 @@ func (k *Keeper) WriteAcknowledgementForForwardedPacket(ctx sdk.Context, packet 
 // from the current total escrow.
 func (k *Keeper) unescrowToken(ctx sdk.Context, token sdk.Coin) {
 	currentTotalEscrow := k.transferKeeper.GetTotalEscrowForDenom(ctx, token.GetDenom())
-	newTotalEscrow := currentTotalEscrow.Sub(token)
+	newTotalEscrow, err := currentTotalEscrow.SafeSub(token)
+	if err != nil {
+		newTotalEscrow = sdk.NewInt64Coin(token.GetDenom(), 0)
+	}
 	k.transferKeeper.SetTotalEscrowForDenom(ctx, newTotalEscrow)
 }
 
