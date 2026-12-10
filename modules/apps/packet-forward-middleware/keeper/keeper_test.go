@@ -149,7 +149,7 @@ func (s *KeeperTestSuite) TestWriteAcknowledgementForForwardedPacket() {
 	}
 }
 
-func (s *KeeperTestSuite) TestUnescrowTokenTotalEscrowLowerThanAmount() {
+func (s *KeeperTestSuite) TestUnescrowTokenExceedingTotalEscrow() {
 	ctx := s.chainA.GetContext()
 	coin := ibctesting.TestCoin
 	s.Require().True(s.chainA.GetSimApp().TransferKeeper.GetTotalEscrowForDenom(ctx, coin.GetDenom()).IsZero())

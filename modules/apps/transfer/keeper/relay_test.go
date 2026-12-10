@@ -1073,7 +1073,7 @@ func (s *KeeperTestSuite) TestOnTimeoutPacketSetsTotalEscrowAmountForSourceIBCTo
 	s.Require().Equal(zeroAmount, totalEscrowChainB.Amount)
 }
 
-func (s *KeeperTestSuite) TestUnescrowCoinTotalEscrowLowerThanAmount() {
+func (s *KeeperTestSuite) TestUnescrowCoinExceedingTotalEscrow() {
 	ctx := s.chainA.GetContext()
 	bankKeeper := s.chainA.GetSimApp().BankKeeper
 	transferKeeper := s.chainA.GetSimApp().TransferKeeper
