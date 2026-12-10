@@ -61,7 +61,7 @@ message MsgTransfer {
   // underlying client ids.
   // This only needs to be set if the channel IDs
   // are V1 channel identifiers.
-  bool use_aliasing = 10 [(amino.dont_omitempty) = true];
+  bool use_aliasing = 10;
 }
 
 // MsgTransferResponse defines the Msg/Transfer response type.
