@@ -323,7 +323,10 @@ func (k *Keeper) UnescrowCoin(ctx sdk.Context, escrowAddress, receiver sdk.AccAd
 
 	// track the total amount in escrow keyed by denomination to allow for efficient iteration
 	currentTotalEscrow := k.GetTotalEscrowForDenom(ctx, coin.GetDenom())
-	newTotalEscrow := currentTotalEscrow.Sub(coin)
+	newTotalEscrow, err := currentTotalEscrow.SafeSub(coin)
+	if err != nil {
+		newTotalEscrow = sdk.NewInt64Coin(coin.GetDenom(), 0)
+	}
 	k.SetTotalEscrowForDenom(ctx, newTotalEscrow)
 
 	return nil

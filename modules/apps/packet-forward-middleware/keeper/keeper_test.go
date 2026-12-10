@@ -149,6 +149,18 @@ func (s *KeeperTestSuite) TestWriteAcknowledgementForForwardedPacket() {
 	}
 }
 
+func (s *KeeperTestSuite) TestUnescrowTokenBelowTotalEscrow() {
+	ctx := s.chainA.GetContext()
+	coin := ibctesting.TestCoin
+	s.Require().True(s.chainA.GetSimApp().TransferKeeper.GetTotalEscrowForDenom(ctx, coin.GetDenom()).IsZero())
+
+	s.Require().NotPanics(func() {
+		s.chainA.GetSimApp().PFMKeeper.UnescrowToken(ctx, coin)
+	})
+
+	s.Require().True(s.chainA.GetSimApp().TransferKeeper.GetTotalEscrowForDenom(ctx, coin.GetDenom()).IsZero())
+}
+
 func (s *KeeperTestSuite) TestForwardTransferPacket() {
 	var (
 		pfmKeeper     *keeper.Keeper

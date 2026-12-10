@@ -1073,6 +1073,25 @@ func (s *KeeperTestSuite) TestOnTimeoutPacketSetsTotalEscrowAmountForSourceIBCTo
 	s.Require().Equal(zeroAmount, totalEscrowChainB.Amount)
 }
 
+func (s *KeeperTestSuite) TestUnescrowCoinBelowTotalEscrow() {
+	ctx := s.chainA.GetContext()
+	bankKeeper := s.chainA.GetSimApp().BankKeeper
+	transferKeeper := s.chainA.GetSimApp().TransferKeeper
+
+	escrowAddress := types.GetEscrowAddress(types.PortID, ibctesting.FirstChannelID)
+	receiver := s.chainA.SenderAccount.GetAddress()
+	coin := ibctesting.TestCoin
+
+	s.Require().NoError(banktestutil.FundAccount(ctx, bankKeeper, escrowAddress, sdk.NewCoins(coin)))
+	s.Require().True(transferKeeper.GetTotalEscrowForDenom(ctx, coin.GetDenom()).IsZero())
+	balanceBefore := bankKeeper.GetBalance(ctx, receiver, coin.GetDenom())
+
+	s.Require().NoError(transferKeeper.UnescrowCoin(ctx, escrowAddress, receiver, coin))
+
+	s.Require().Equal(balanceBefore.Add(coin), bankKeeper.GetBalance(ctx, receiver, coin.GetDenom()))
+	s.Require().True(transferKeeper.GetTotalEscrowForDenom(ctx, coin.GetDenom()).IsZero())
+}
+
 func (s *KeeperTestSuite) TestPacketForwardsCompatibility() {
 	// We are testing a scenario where a packet in the future has a new populated
 	// field called "new_field". And this packet is being sent to this module which
