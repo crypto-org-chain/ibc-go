@@ -12,6 +12,8 @@ import (
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	moduletestutil "github.com/cosmos/cosmos-sdk/types/module/testutil"
+	signingtypes "github.com/cosmos/cosmos-sdk/types/tx/signing"
+	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 
 	"github.com/lfdt-ibc/ibc-go/v11/modules/apps/transfer"
 	"github.com/lfdt-ibc/ibc-go/v11/modules/apps/transfer/types"
@@ -104,6 +106,50 @@ func TestMsgTransferGetSigners(t *testing.T) {
 	signers, _, err := encodingCfg.Codec.GetMsgV1Signers(msg)
 	require.NoError(t, err)
 	require.Equal(t, addr.Bytes(), signers[0])
+}
+
+// Ledger and amino wallets sign MsgTransfer without use_aliasing, so a false value must not change the sign bytes.
+func TestMsgTransferLegacyAminoJSONSignBytes(t *testing.T) {
+	const (
+		aminoSender   = "cosmos1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnrql8a"
+		aminoReceiver = "cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgpjnp7du"
+	)
+	testCases := []struct {
+		name        string
+		useAliasing bool
+		expBytes    string
+	}{
+		{
+			name:        "use_aliasing false is omitted",
+			useAliasing: false,
+			expBytes:    `{"account_number":"1","chain_id":"testchain","fee":{"amount":[],"gas":"200000"},"memo":"","msgs":[{"type":"cosmos-sdk/MsgTransfer","value":{"receiver":"cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgpjnp7du","sender":"cosmos1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnrql8a","source_channel":"channel-5","source_port":"transfer","timeout_height":{"revision_height":"10"},"token":{"amount":"100","denom":"stake"}}}],"sequence":"2"}`,
+		},
+		{
+			name:        "use_aliasing true is included",
+			useAliasing: true,
+			expBytes:    `{"account_number":"1","chain_id":"testchain","fee":{"amount":[],"gas":"200000"},"memo":"","msgs":[{"type":"cosmos-sdk/MsgTransfer","value":{"receiver":"cosmos1qyqszqgpqyqszqgpqyqszqgpqyqszqgpjnp7du","sender":"cosmos1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqnrql8a","source_channel":"channel-5","source_port":"transfer","timeout_height":{"revision_height":"10"},"token":{"amount":"100","denom":"stake"},"use_aliasing":true}}],"sequence":"2"}`,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			msg := types.NewMsgTransfer(types.PortID, validChannel, coin, aminoSender, aminoReceiver, timeoutHeight, 0, "")
+			msg.UseAliasing = tc.useAliasing
+
+			txConfig := moduletestutil.MakeTestEncodingConfig(transfer.AppModuleBasic{}).TxConfig
+			builder := txConfig.NewTxBuilder()
+			require.NoError(t, builder.SetMsgs(msg))
+			builder.SetGasLimit(200_000)
+
+			signBytes, err := authsigning.GetSignBytesAdapter(
+				t.Context(), txConfig.SignModeHandler(), signingtypes.SignMode_SIGN_MODE_LEGACY_AMINO_JSON,
+				authsigning.SignerData{Address: aminoSender, ChainID: "testchain", AccountNumber: 1, Sequence: 2},
+				builder.GetTx(),
+			)
+			require.NoError(t, err)
+			require.Equal(t, tc.expBytes, string(signBytes))
+		})
+	}
 }
 
 // TestMsgUpdateParamsValidateBasic tests ValidateBasic for MsgUpdateParams
